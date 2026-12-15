@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Losing Money on Kalshi?</title>
+<meta name="description" content="Drop your Kalshi Documents P&L CSV. See profit after fees — and whether the book is red." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23090c11'/><text x='8' y='24' font-size='20' font-family='Georgia' fill='%234ee0b5'>?</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #090c11;
+    --bg-2: #0e131b;
+    --elev: #141b26;
+    --elev-2: #1a2330;
+    --line: #243042;
+    --line-2: #2e3c52;
+    --ink: #eef3f9;
+    --ink-dim: #c5cedb;
+    --mute: #8b96a8;
+    --faint: #5c6778;
+    --mint: #4ee0b5;
+    --mint-2: #7aefcb;
+    --mint-dim: rgba(78, 224, 181, 0.12);
+    --coral: #ff7a6e;
+    --coral-dim: rgba(255, 122, 110, 0.12);
+    --gold: #e7c27a;
+    --gold-dim: rgba(231, 194, 122, 0.12);
+    --blue: #8ab0ff;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --serif: "Newsreader", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--sans);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #182436 0%, transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  button, input { font-family: inherit; }
+  a { color: var(--mint); }
+  .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+  header.appbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0 8px; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: inherit; }
+  .brand em {
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    font-size: clamp(20px, 4.2vw, 28px); letter-spacing: -0.03em;
+  }
+  .brand em span { color: var(--mint); }
+  .brand small { color: var(--mute); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .privacy {
+    font-size: 12px; color: var(--mute);
+    border: 1px solid var(--line); background: var(--bg-2);
+    padding: 6px 10px; border-radius: 999px;
+  }
+  .privacy b { color: var(--mint-2); font-weight: 500; }
+  .local-note {
+    margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-dim);
+    background: var(--mint-dim); border: 1px solid rgba(78, 224, 181, 0.22);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .local-note b { color: var(--mint-2); font-weight: 600; }
+  .local-note.slim {
+    margin: 0 0 16px; background: transparent; border: 0; padding: 0;
+    font-size: 12px; color: var(--mute);
+  }
+
+  /* Landing */
+  #landing { padding-bottom: 80px; }
+  .hero { padding: 36px 0 8px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: end; }
+  h1 {
+    font-family: var(--serif); font-weight: 500; font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px;
+  }
+  .lede { font-size: 17px; line-height: 1.55; color: var(--ink-dim); max-width: 52ch; margin: 0 0 28px; }
+  .hero-aside {
+    color: var(--mute); font-size: 13px; line-height: 1.5;
+    border-left: 2px solid var(--mint); padding: 4px 0 4px 16px;
+  }
+  .hero-aside strong { color: var(--ink-dim); font-weight: 500; }
+
+  .drop {
+    margin-top: 28px;
+    border: 1px dashed var(--line-2);
+    background: linear-gradient(180deg, rgba(20, 27, 38, 0.9), rgba(14, 19, 27, 0.6));
+    border-radius: 20px; padding: 28px; min-height: 260px;
+    display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 24px; align-items: start;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  }
+  .drop.over { border-color: var(--mint); background: var(--mint-dim); transform: translateY(-1px); }
+  .drop h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+  .drop p { margin: 0 0 16px; color: var(--mute); font-size: 14px; line-height: 1.5; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--mint); color: #06281e; font-weight: 600;
+    padding: 10px 14px; border-radius: 10px; font-size: 14px;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.ghost {
+    background: transparent; color: var(--ink); border: 1px solid var(--line-2);
+  }
+  .btn.ghost:hover { border-color: var(--mute); }
+  .sr-file {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .hint { font-size: 12px; color: var(--faint); margin-top: 12px; }
+  .export {
+    font-size: 13px; color: var(--ink-dim); line-height: 1.6;
+    background: var(--elev); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  }
+  .export ol { margin: 8px 0 0; padding-left: 18px; }
+  .export li { margin: 0 0 6px; }
+  .export code { font-family: var(--mono); font-size: 11px; color: var(--mint-2); }
+  .export .note { margin: 10px 0 0; font-size: 12px; color: var(--mute); }
+
+  .legend-card {
+    margin-top: 36px; background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 18px 8px; box-shadow: var(--shadow);
+  }
+  .legend-card .cap {
+    display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .legend-card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .legend-card .cap span { color: var(--mute); font-size: 12px; }
+  #heroChart { width: 100%; height: 280px; display: block; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 8px 2px 12px; font-size: 12px; color: var(--mute); }
+  .swatches i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+  .swatches .h1 i { background: var(--mint); }
+  .swatches .h0 i { background: var(--coral); opacity: 0.85; }
+  .swatches .t1 i { background: var(--ink); height: 0; border-top: 1px dashed var(--mute); width: 18px; }
+  .swatches .t20 i { background: var(--gold); }
+
+  .math {
+    margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .math article {
+    background: var(--elev); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  }
+  .math h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); font-weight: 600; }
+  .math p { margin: 0; color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
+  .math .eq { font-family: var(--mono); color: var(--gold); font-size: 13px; margin-top: 8px; }
+
+  /* App */
+  #app { display: none; padding-bottom: 80px; }
+  .toolbar {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    padding: 8px 0 18px; flex-wrap: wrap;
+  }
+  .filechip { font-size: 12px; color: var(--mute); }
+  .filechip b { color: var(--ink-dim); font-weight: 500; }
+  .err {
+    display: none; margin: 12px 0; padding: 12px 14px; border-radius: 12px;
+    background: var(--coral-dim); border: 1px solid rgba(255,122,110,0.35); color: #ffd4d0;
+    font-size: 14px;
+  }
+
+  .score {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-bottom: 16px;
+  }
+  .verdict {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; padding: 4px 8px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .verdict.ok { background: var(--mint-dim); color: var(--mint-2); }
+  .verdict.mid { background: var(--gold-dim); color: var(--gold); }
+  .verdict.bad { background: var(--coral-dim); color: var(--coral); }
+  .vs-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;
+  }
+  .vs {
+    background: var(--elev); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  .vs .k { margin-bottom: 4px; }
+  .vs .v { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+  .vs .s { color: var(--mute); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+  .panel {
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+  }
+  .k { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
+  .score-num {
+    font-family: var(--mono); font-size: clamp(42px, 6vw, 72px); font-weight: 500;
+    letter-spacing: -0.04em; line-height: 1; color: var(--mint);
+  }
+  .score-num.bad { color: var(--coral); }
+  .score-num.mid { color: var(--gold); }
+  .score-sub { margin-top: 10px; color: var(--ink-dim); font-size: 15px; line-height: 1.45; max-width: 48ch; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pill {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-dim);
+    border: 1px solid var(--line-2); padding: 5px 8px; border-radius: 999px;
+  }
+  .pill b { color: var(--ink); font-weight: 500; }
+  .gauge-wrap { height: 76px; margin-top: 8px; }
+  #gauge { width: 100%; height: 76px; display: block; }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--elev); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi .k { margin-bottom: 6px; }
+  .kpi .v { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+  .v.up { color: var(--mint); }
+  .v.down { color: var(--coral); }
+  .kpi .s { color: var(--faint); font-size: 11px; margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; margin-bottom: 16px; }
+  .grid-2b { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .panel .note { color: var(--mute); font-size: 12px; margin: 0 0 12px; line-height: 1.45; }
+  canvas.chart { width: 100%; height: 320px; display: block; }
+  canvas.chart.short { height: 260px; }
+
+  .cta {
+    display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 16px; align-items: center;
+    background: linear-gradient(180deg, #162033, #121a28);
+    border: 1px solid var(--line-2); border-radius: var(--radius); padding: 20px 22px; margin: 8px 0 20px;
+  }
+  .cta h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 22px; font-weight: 500; }
+  .cta p { margin: 0; color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
+  .cta .soon {
+    justify-self: end; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(231,194,122,0.35); padding: 8px 10px; border-radius: 999px;
+  }
+
+  .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+  th { color: var(--mute); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  td.mono { font-family: var(--mono); font-size: 12px; }
+  td.right, th.right { text-align: right; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .win { color: var(--mint); }
+  .loss { color: var(--coral); }
+  .tbl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .tbl-head input {
+    background: var(--elev); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; width: min(280px, 100%);
+  }
+
+  details.how { margin-top: 8px; color: var(--mute); font-size: 13px; }
+  details.how summary { cursor: pointer; color: var(--ink-dim); }
+  details.how p { line-height: 1.55; }
+
+  footer.disclaimer {
+    margin: 36px 0 48px; padding: 18px 20px;
+    color: var(--mute); font-size: 13px; line-height: 1.55;
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  footer.disclaimer h2 {
+    margin: 0 0 8px; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim);
+  }
+  footer.disclaimer p { margin: 0 0 8px; }
+  footer.disclaimer p:last-child { margin: 0; }
+
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 20;
+    background: #0c1118; border: 1px solid var(--line-2); color: var(--ink);
+    font-size: 12px; line-height: 1.4; padding: 8px 10px; border-radius: 8px;
+    box-shadow: var(--shadow); display: none; max-width: 260px;
+  }
+
+  @media (max-width: 900px) {
+    .hero, .drop, .score, .grid-2, .grid-2b, .cta, .math { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cta .soon { justify-self: start; }
+    .wrap { width: min(1180px, calc(100% - 24px)); }
+    header.appbar { align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="appbar">
+      <a class="brand" href="./">
+        <em>Losing Money <span>on Kalshi?</span></em>
+      </a>
+      <div class="privacy">Computed locally · <b>private</b></div>
+    </header>
+
+    <div id="err" class="err"></div>
+
+    <section id="landing">
+      <div class="hero">
+        <div>
+          <h1>Are you losing money on Kalshi?</h1>
+          <p class="lede">
+            Drop the Documents ZIP Kalshi gives you. You’ll see profit after fees, whether you beat the
+            prices you paid, and which markets bled. The recap is computed on this device — your file
+            and results stay private.
+          </p>
+        </div>
+        <p class="hero-aside">
+          A winning week can be luck. This recap also checks whether you <strong>consistently</strong>
+          bought contracts that paid more than they cost — after Kalshi’s fees.
+        </p>
+      </div>
+
+      <div id="drop" class="drop">
+        <div>
+          <h2>Drop your Kalshi P&amp;L ZIP</h2>
+          <p>This recap reads Kalshi’s Documents download: a ZIP with one CSV, one row per closed trade, in dollars, after fees.</p>
+          <div class="row-btns">
+            <label class="btn" for="file">Choose file</label>
+            <button class="btn ghost" id="demoEdge" type="button">Try a winning sample</button>
+            <button class="btn ghost" id="demoNull" type="button">Try a losing sample</button>
+            <button class="btn ghost" id="demoZip" type="button">Try a sample ZIP</button>
+          </div>
+          <p class="hint">Drop the ZIP on this box, or click Choose file. Several years at once is fine. Unzipped CSVs work too. Read locally, never uploaded.</p>
+        </div>
+        <div class="export">
+          <strong>How to download from Kalshi</strong>
+          <ol>
+            <li>Sign in at <a href="https://kalshi.com/account/taxes" target="_blank" rel="noopener">kalshi.com</a> in a browser. This download is not in the Kalshi app.</li>
+            <li>Open the account menu (top right) and choose <strong>Documents</strong>.</li>
+            <li>In the <strong>Transactions</strong> column, click the download icon next to each year you traded. Kalshi sends a ZIP.</li>
+            <li>Drop that ZIP here. The CSV inside is named <code>realized_pnl_*.csv</code>.</li>
+          </ol>
+          <p class="note">Skip <strong>Your activity</strong> — that export is orders and fills, not closed-trade P&amp;L.</p>
+        </div>
+      </div>
+      <p class="local-note">
+        <b>Computed locally. Your results are private.</b>
+        The CSV is read in this browser. Profit, win rate, and the luck check never leave this device —
+        they are not uploaded, stored, or sent to a server.
+      </p>
+
+      <div class="legend-card">
+        <div class="cap">
+          <h3>What you’ll see</h3>
+          <span>Sample profit after fees · 55 closed trades</span>
+        </div>
+        <canvas id="heroChart" width="1100" height="280"></canvas>
+        <div class="swatches">
+          <span class="h1"><i></i>Trader who beats the prices</span>
+          <span class="h0"><i></i>Trader with no edge — fees grind the book down</span>
+        </div>
+      </div>
+
+      <div class="math">
+        <article>
+          <h3>Profit</h3>
+          <p>Realized dollars after Kalshi fees, from every closed trade in the file. Open positions are left out.</p>
+        </article>
+        <article>
+          <h3>Beat the price?</h3>
+          <p>If you buy at 40¢, you need to win more than 40% of the time. We compare your win rate to the prices you actually paid.</p>
+        </article>
+        <article>
+          <h3>Luck or skill?</h3>
+          <p>A hot streak can look like talent. We check your results against thousands of random traders taking the same bets.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="app">
+      <div class="toolbar">
+        <div class="filechip" id="fileMeta"></div>
+        <div class="row-btns">
+          <button class="btn ghost" id="again" type="button">New file</button>
+          <button class="btn ghost" id="demoEdge2" type="button">Winning sample</button>
+        </div>
+      </div>
+      <p class="local-note slim">This recap was computed locally on this device. Your results are private.</p>
+
+      <div class="score">
+        <div class="panel">
+          <p class="k">Profit after fees</p>
+          <div class="score-num" id="pnlNow">—</div>
+          <p class="score-sub" id="pnlSub"></p>
+          <div class="vs-row">
+            <div class="vs">
+              <p class="k">Your win rate</p>
+              <div class="v" id="winYou">—</div>
+              <div class="s" id="winYouS"></div>
+            </div>
+            <div class="vs">
+              <p class="k">Prices you paid</p>
+              <div class="v" id="winMkt">—</div>
+              <div class="s">A coin-flip at those prices would win about this often.</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <p class="k">Are you beating the market?</p>
+          <div id="verdictBadge"></div>
+          <p class="score-sub" id="eBlurb" style="margin-top:8px"></p>
+          <div class="gauge-wrap"><canvas id="gauge" width="640" height="76"></canvas></div>
+          <p class="score-sub" id="eExplain"></p>
+          <details class="how">
+            <summary>How the luck check works</summary>
+            <p>
+              We line up your closed trades in time. For each one we ask: at the price you paid (including fees),
+              did the contract pay more than it should have if the market was right?
+              Then we simulate hundreds of traders who took your exact bets at random.
+              If your path climbs out of that pack, a hot streak is a weak explanation.
+              You can look after every trade — the check stays valid.
+            </p>
+          </details>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Profit over time</h3>
+          <p class="note">Running total after fees, in the order trades closed.</p>
+          <canvas id="eqChart" class="chart" width="720" height="320"></canvas>
+        </div>
+        <div class="panel">
+          <h3>Did you beat the price?</h3>
+          <p class="note">Dots above the line won more often than the entry price. That’s the definition of edge on Kalshi.</p>
+          <canvas id="calChart" class="chart short" width="420" height="260"></canvas>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <h3>Luck or skill?</h3>
+        <p class="note">The shaded band is random traders taking your same prices, still paying your fees. If your line stays inside it, luck is enough. If it climbs out, you were buying cheap contracts.</p>
+        <canvas id="eChart" class="chart" width="1100" height="320"></canvas>
+      </div>
+
+      <div class="grid-2b">
+        <div class="panel">
+          <h3>Where you made money</h3>
+          <p class="note">Market types in profit after fees.</p>
+          <canvas id="serChart" class="chart short" width="520" height="260"></canvas>
+        </div>
+        <div class="panel">
+          <h3>Where you lost money</h3>
+          <p class="note">Market types in the red after fees.</p>
+          <canvas id="lossChart" class="chart short" width="520" height="260"></canvas>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <h3>How long you held</h3>
+        <p class="note">Profit after fees by time from open to close.</p>
+        <canvas id="holdChart" class="chart short" width="1100" height="260"></canvas>
+      </div>
+
+      <div class="cta">
+        <div>
+          <h3>This is a snapshot. Keep it current as trades settle.</h3>
+          <p>
+            A read-only Kalshi API key can refresh this recap as contracts resolve.
+            It cannot place trades or withdraw. Create one under Account &amp; security → API keys → Read only.
+          </p>
+        </div>
+        <div class="soon">Live sync · next</div>
+      </div>
+
+      <div class="panel">
+        <div class="tbl-head">
+          <div>
+            <h3>Closed trades</h3>
+            <p class="note" id="tblNote"></p>
+          </div>
+          <input id="filter" type="search" placeholder="Filter ticker" />
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Closed</th>
+                <th>Market</th>
+                <th>Side</th>
+                <th class="right">Contracts</th>
+                <th class="right">You paid</th>
+                <th class="right">It paid</th>
+                <th class="right">Result</th>
+                <th class="right">Profit</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="disclaimer">
+      <h2>Disclaimer</h2>
+      <p>
+        This recap is not affiliated with, endorsed by, or associated with Kalshi, Inc. or Kalshi Klear.
+        It is for information only. It is not trading advice, an offer, or a recommendation to buy or sell
+        any event contract.
+      </p>
+      <p>
+        You can lose money, including the full amount you put in. Past profit, win rate, and the luck-or-skill
+        check do not mean you will keep beating the market. The check is a statistical reading of the closed
+        trades in your file after fees — not a guarantee of skill or future results.
+      </p>
+      <p>
+        Figures come from the CSV you provide. Open positions, credits, and rows we cannot parse are skipped.
+        Your file and results are computed locally in this browser. They are private: nothing is uploaded,
+        stored, or sent to a server. Kalshi’s own statements, fees, and account documents are the source of
+        truth for your account.
+      </p>
+    </footer>
+  </div>
+  <input id="file" class="sr-file" type="file" accept=".csv,.zip" multiple tabindex="-1" />
+  <div class="tooltip" id="tip"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const tip = $("tip");
+  const NULL_PATHS = 360;
+  const PRIOR_N = 6;
+  const PRIOR_MU = 0.05;
+  const PRIOR_V = 0.22;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function fmtMoney(x) {
+    if (!Number.isFinite(x)) return "—";
+    const n = Math.abs(x);
+    const s = (x < 0 ? "−" : x > 0 ? "+" : "") + "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return s;
+  }
+  function fmtNum(x, d = 2) {
+    if (!Number.isFinite(x)) return "—";
+    return x.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtE(x) {
+    if (!Number.isFinite(x)) return "—";
+    if (x >= 100) return x.toFixed(0);
+    if (x >= 10) return x.toFixed(1);
+    if (x >= 1) return x.toFixed(2);
+    if (x >= 0.01) return x.toFixed(3);
+    return x.toExponential(1);
+  }
+  function fmtPct(x) {
+    if (!Number.isFinite(x)) return "—";
+    return (x * 100).toFixed(1) + "%";
+  }
+  function parseDate(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "number" && Number.isFinite(v)) {
+      return new Date(v > 1e12 ? v : v > 1e9 ? v : v * 1000);
+    }
+    const s = String(v).trim();
+    if (/^\d{10,13}$/.test(s)) {
+      const n = Number(s);
+      return new Date(s.length > 10 ? n : n * 1000);
+    }
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  function fmtDate(d) {
+    if (!d) return "—";
+    return d.toISOString().slice(0, 16).replace("T", " ");
+  }
+
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const rows = [];
+    let row = [], field = "", i = 0, inQ = false;
+    while (i < text.length) {
+      const c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"') { inQ = true; i++; continue; }
+      if (c === ",") { row.push(field); field = ""; i++; continue; }
+      if (c === "\r") { i++; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+      field += c; i++;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+  }
+
+  function normHead(h) {
+    return String(h || "")
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .toLowerCase()
+      .replace(/[%$]/g, "")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "");
+  }
+
+  const PNL_REQUIRED = [
+    "quantity_fp", "market_ticker", "side",
+    "entry_price_dollars", "exit_price_dollars",
+    "open_fees_dollars", "close_fees_dollars",
+    "realized_pnl_with_fees_dollars",
+    "close_timestamp", "open_timestamp",
+  ];
+
+  function headerIndex(headers) {
+    const idx = {};
+    headers.forEach((h, i) => { idx[normHead(h)] = i; });
+    return idx;
+  }
+
+  function formatError(headers) {
+    const names = headers.map(normHead);
+    const set = new Set(names);
+    const activity = set.has("price_in_cents") || set.has("fee_in_dollars") ||
+      (set.has("profit_in_dollars") && !set.has("entry_price_dollars"));
+    if (activity) {
+      return "That file is Kalshi’s Your activity export. This recap needs the Documents P&L CSV: open Documents (kalshi.com/account/taxes), click the download icon in the Transactions column for each year, unzip, and drop realized_pnl_*.csv.";
+    }
+    const missing = PNL_REQUIRED.filter((k) => !set.has(k));
+    if (missing.length) {
+      return "This recap expects Kalshi’s Documents P&L file (realized_pnl_*.csv). Open Documents at kalshi.com/account/taxes, download the Transactions ZIP for each year you traded, unzip it, and drop the CSV. Missing columns: " + missing.join(", ") + ".";
+    }
+    return null;
+  }
+
+  function num(v) {
+    if (v == null || v === "") return null;
+    const n = Number(String(v).replace(/[$,\s]/g, ""));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function asPrice(n) {
+    if (n == null || !Number.isFinite(n) || n < 0 || n > 1) return null;
+    return n;
+  }
+
+  function kalshiFee(p, qty) {
+    const raw = 0.07 * p * (1 - p) * qty;
+    return Math.ceil(raw * 100) / 100;
+  }
+
+  function seriesOf(ticker) {
+    const t = String(ticker || "").toUpperCase();
+    const m = t.match(/^([A-Z0-9]+)/);
+    return m ? m[1] : "UNKNOWN";
+  }
+
+  function cell(row, i) { return i == null ? "" : row[i]; }
+
+  function rowsToLots(rows, sourceName) {
+    if (!rows.length) throw new Error(`${sourceName} is empty.`);
+    const headers = rows[0].map(String);
+    const bad = formatError(headers);
+    if (bad) throw new Error(bad);
+    const idx = headerIndex(headers);
+    const lots = [];
+    let skipped = 0;
+
+    for (let r = 1; r < rows.length; r++) {
+      const row = rows[r];
+      const type = String(cell(row, idx.type) || "").toLowerCase();
+      if (type === "credit" || type === "deposit" || type === "withdrawal" || type === "rebate") {
+        skipped++; continue;
+      }
+      const ticker = String(cell(row, idx.market_ticker) || "").trim();
+      const qty = num(cell(row, idx.quantity_fp));
+      const entry = asPrice(num(cell(row, idx.entry_price_dollars)));
+      const exit = asPrice(num(cell(row, idx.exit_price_dollars)));
+      const openFees = num(cell(row, idx.open_fees_dollars)) || 0;
+      const closeFees = num(cell(row, idx.close_fees_dollars)) || 0;
+      const pnlFees = num(cell(row, idx.realized_pnl_with_fees_dollars));
+      const pnlNoCol = num(cell(row, idx.realized_pnl_without_fees_dollars));
+      let side = String(cell(row, idx.side) || "").toLowerCase();
+      if (side !== "yes" && side !== "no") side = side.includes("no") ? "no" : "yes";
+
+      if (!qty || qty <= 0 || entry == null || exit == null || !ticker) {
+        skipped++; continue;
+      }
+
+      const fees = openFees + closeFees;
+      const pnlNoFees = pnlNoCol != null ? pnlNoCol : qty * (exit - entry);
+      const pnl = pnlFees != null ? pnlFees : pnlNoFees - fees;
+      const openT = parseDate(cell(row, idx.open_timestamp));
+      const closeT = parseDate(cell(row, idx.close_timestamp)) || openT;
+      const pCost = clamp(entry + fees / qty, 0.005, 0.995);
+
+      lots.push({
+        ticker,
+        series: seriesOf(ticker),
+        side,
+        qty,
+        entry,
+        exit,
+        fees,
+        pnl,
+        pnlNoFees,
+        pCost,
+        y: exit,
+        won: pnl > 0,
+        openT,
+        closeT,
+        source: sourceName,
+      });
+    }
+
+    lots.sort((a, b) => {
+      const ta = a.closeT ? a.closeT.getTime() : 0;
+      const tb = b.closeT ? b.closeT.getTime() : 0;
+      return ta - tb;
+    });
+
+    return { lots, skipped, headers };
+  }
+
+  function newEState() {
+    return { E: 1, sumX: 0, sumX2: 0, n: 0 };
+  }
+
+  function stepE(st, pCost, y) {
+    const p = clamp(pCost, 0.005, 0.995);
+    const X = clamp(y, 0, 1) - p;
+    const mu = (PRIOR_N * PRIOR_MU + st.sumX) / (PRIOR_N + st.n);
+    const v = (PRIOR_N * PRIOR_V + st.sumX2) / (PRIOR_N + st.n);
+    const lambda = clamp(mu / Math.max(v, 1e-3), 0, 0.4 / p);
+    st.E *= Math.max(1e-15, 1 + lambda * X);
+    st.sumX += X;
+    st.sumX2 += X * X;
+    st.n += 1;
+    return { E: st.E, X, lambda };
+  }
+
+  function eProcess(lots) {
+    const st = newEState();
+    const path = [];
+    let peak = 0, peakAt = 0;
+    lots.forEach((lot, i) => {
+      const { E, X, lambda } = stepE(st, lot.pCost, lot.y);
+      if (E > peak) { peak = E; peakAt = i; }
+      lot.E = E;
+      lot.X = X;
+      lot.lambda = lambda;
+      path.push({ t: i + 1, E, pnl: lot.pnl, time: lot.closeT, ticker: lot.ticker });
+    });
+    if (peak <= 0) peak = st.E || 1;
+    return { path, E: st.E, peak, peakAt, anytimeP: Math.min(1, 1 / peak) };
+  }
+
+  function simulateNullBand(lots, seed = 7) {
+    const rng = mulberry32(seed);
+    const T = lots.length;
+    const paths = [];
+    for (let k = 0; k < NULL_PATHS; k++) {
+      const st = newEState();
+      const Es = new Array(T);
+      for (let i = 0; i < T; i++) {
+        const pMkt = clamp(lots[i].entry, 0.005, 0.995);
+        const y = rng() < pMkt ? 1 : 0;
+        Es[i] = stepE(st, lots[i].pCost, y).E;
+      }
+      paths.push(Es);
+    }
+    const lo = [], med = [], hi = [];
+    for (let i = 0; i < T; i++) {
+      const col = paths.map((p) => p[i]).sort((a, b) => a - b);
+      lo.push(col[Math.floor(0.08 * NULL_PATHS)]);
+      med.push(col[Math.floor(0.5 * NULL_PATHS)]);
+      hi.push(col[Math.floor(0.92 * NULL_PATHS)]);
+    }
+    return { lo, med, hi };
+  }
+
+  function metrics(lots, e) {
+    const n = lots.length;
+    const pnl = lots.reduce((s, x) => s + x.pnl, 0);
+    const pnlNo = lots.reduce((s, x) => s + x.pnlNoFees, 0);
+    const fees = lots.reduce((s, x) => s + x.fees, 0);
+    const staked = lots.reduce((s, x) => s + x.qty * x.entry + x.fees, 0);
+    const wins = lots.filter((x) => x.won).length;
+    const grossWin = lots.filter((x) => x.pnl > 0).reduce((s, x) => s + x.pnl, 0);
+    const grossLoss = Math.abs(lots.filter((x) => x.pnl < 0).reduce((s, x) => s + x.pnl, 0));
+    const expWin = lots.reduce((s, x) => s + x.entry, 0) / n;
+    const actWin = lots.reduce((s, x) => s + (x.exit >= 0.5 ? 1 : 0), 0) / n;
+    const edgePer = lots.reduce((s, x) => s + (x.y - x.entry), 0) / n;
+    let eq = 0, peakEq = 0, maxDd = 0;
+    lots.forEach((x) => {
+      eq += x.pnl;
+      peakEq = Math.max(peakEq, eq);
+      maxDd = Math.min(maxDd, eq - peakEq);
+    });
+    const holds = lots
+      .filter((x) => x.openT && x.closeT)
+      .map((x) => (x.closeT - x.openT) / 3600000);
+    const avgHold = holds.length ? holds.reduce((s, x) => s + x, 0) / holds.length : null;
+    return {
+      n, pnl, pnlNo, fees, staked, roi: staked ? pnl / staked : 0,
+      winRate: wins / n, wins, expWin, actWin, edgePer,
+      profitFactor: grossLoss ? grossWin / grossLoss : (grossWin > 0 ? Infinity : 0),
+      grossWin, grossLoss, maxDd, avgHold, e,
+    };
+  }
+
+  function calibration(lots) {
+    const edges = [0, 0.2, 0.4, 0.6, 0.8, 1.0001];
+    const labels = ["0–20¢", "20–40¢", "40–60¢", "60–80¢", "80–100¢"];
+    return labels.map((label, i) => {
+      const xs = lots.filter((l) => l.entry >= edges[i] && l.entry < edges[i + 1]);
+      const n = xs.length;
+      const win = n ? xs.filter((l) => l.exit >= 0.5).length / n : 0;
+      const p = n ? xs.reduce((s, l) => s + l.entry, 0) / n : (edges[i] + edges[i + 1]) / 2;
+      const pnl = xs.reduce((s, l) => s + l.pnl, 0);
+      return { label, n, win, p, pnl };
+    });
+  }
+
+  function bySeries(lots, direction) {
+    const m = new Map();
+    lots.forEach((l) => {
+      const s = m.get(l.series) || { series: l.series, n: 0, pnl: 0 };
+      s.n++; s.pnl += l.pnl;
+      m.set(l.series, s);
+    });
+    const win = direction === "win";
+    return [...m.values()]
+      .filter((s) => (win ? s.pnl > 1e-9 : s.pnl < -1e-9))
+      .sort((a, b) => (win ? b.pnl - a.pnl : a.pnl - b.pnl))
+      .slice(0, 8);
+  }
+
+  function byHold(lots) {
+    const buckets = [
+      { label: "< 1h", test: (h) => h < 1 },
+      { label: "1–24h", test: (h) => h >= 1 && h < 24 },
+      { label: "1–7d", test: (h) => h >= 24 && h < 168 },
+      { label: "7–30d", test: (h) => h >= 168 && h < 720 },
+      { label: "30d+", test: (h) => h >= 720 },
+    ];
+    return buckets.map((b) => {
+      const xs = lots.filter((l) => {
+        if (!l.openT || !l.closeT) return false;
+        const h = (l.closeT - l.openT) / 3600000;
+        return b.test(h);
+      });
+      return { label: b.label, n: xs.length, pnl: xs.reduce((s, l) => s + l.pnl, 0) };
+    });
+  }
+
+  function interpret(m, e) {
+    const peak = e.peak;
+    const p = Math.min(1, 1 / Math.max(peak, 1e-9));
+    const wr = fmtPct(m.winRate);
+    const exp = fmtPct(m.expWin);
+    const cents = (m.edgePer >= 0 ? "+" : "") + (m.edgePer * 100).toFixed(1) + "¢";
+    let tone, badge, headline, blurb;
+
+    if (m.n < 15) {
+      tone = "mid";
+      badge = "Too soon to tell";
+      headline = "You need more closed trades before skill stands out from a hot streak.";
+      blurb = `${m.n} closed trades is a short sample. Profit is still real — it just isn’t enough history to separate talent from variance.`;
+    } else if (peak < 1) {
+      tone = "bad";
+      badge = "Not beating the prices";
+      headline = "These results look like noise plus fees, not a lasting edge.";
+      blurb = `You won ${wr} of trades. At the prices you paid, about ${exp} would win. Average result vs the price: ${cents} per contract. Fees took ${fmtMoney(m.fees).replace("+", "")}.`;
+    } else if (peak < 2) {
+      tone = "mid";
+      badge = m.pnl >= 0 ? "Up — could be a streak" : "Too close to call";
+      headline = m.pnl >= 0
+        ? "You’re in profit, but luck can still explain it."
+        : "Not enough signal yet to say you beat the market.";
+      blurb = `Win rate ${wr} vs ${exp} implied by your entries. Keep trading — this check gets clearer with every settled contract.`;
+    } else if (peak < 10) {
+      tone = "ok";
+      badge = "Likely winning";
+      headline = "You won more often than the prices you paid. A random trader rarely matches this.";
+      blurb = `Win rate ${wr} vs ${exp} at entry. That’s about ${cents} per contract before fees. Profit ${fmtMoney(m.pnl)} after ${fmtMoney(m.fees).replace("+", "")} in fees.`;
+    } else if (peak < 20) {
+      tone = "ok";
+      badge = "Beating the prices";
+      headline = "You consistently bought contracts that paid more than they cost.";
+      blurb = `Win rate ${wr} vs ${exp} the market priced. Fewer than 1 in 10 random books on your same bets get this far after fees.`;
+    } else {
+      tone = "ok";
+      badge = "Clearly winning";
+      headline = "This is very hard to fake with luck. You were buying cheap contracts.";
+      blurb = `Win rate ${wr} vs ${exp} at the prices you paid (${cents} per contract). A trader with no edge almost never runs this hot after Kalshi fees.`;
+    }
+    return { tone, badge, headline, blurb, p };
+  }
+
+  /* Charts */
+  function fit(canvas) {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const cssW = canvas.clientWidth || canvas.width;
+    const cssH = canvas.clientHeight || canvas.height;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: cssW, h: cssH };
+  }
+
+  function niceLogTicks(min, max) {
+    const ticks = [];
+    const lo = Math.floor(Math.log10(min));
+    const hi = Math.ceil(Math.log10(max));
+    for (let e = lo; e <= hi; e++) {
+      for (const m of [1, 2, 5]) {
+        const v = m * 10 ** e;
+        if (v >= min * 0.999 && v <= max * 1.001) ticks.push(v);
+      }
+    }
+    return ticks;
+  }
+
+  function attachHover(canvas, fn) {
+    canvas.onmousemove = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      const html = fn(ev.clientX - r.left, ev.clientY - r.top, r.width, r.height);
+      if (!html) { tip.style.display = "none"; return; }
+      tip.innerHTML = html;
+      tip.style.display = "block";
+      const x = Math.min(ev.clientX + 12, window.innerWidth - 180);
+      const y = Math.min(ev.clientY + 12, window.innerHeight - 80);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    };
+    canvas.onmouseleave = () => { tip.style.display = "none"; };
+  }
+
+  function drawEChart(canvas, path, band) {
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 16, r: 16, t: 28, b: 32 };
+    const T = path.length;
+    const ys = path.map((p) => p.E).concat(band.lo, band.hi, [1, 20]);
+    let ymin = Math.min(...ys.filter((x) => x > 0));
+    let ymax = Math.max(...ys);
+    ymin = Math.max(1e-4, ymin * 0.7);
+    ymax = Math.max(ymax * 1.15, 2);
+    const x = (i) => pad.l + (i / Math.max(1, T - 1)) * (w - pad.l - pad.r);
+    const y = (v) => {
+      const a = Math.log(ymin), b = Math.log(ymax);
+      return pad.t + (1 - (Math.log(Math.max(v, ymin)) - a) / (b - a)) * (h - pad.t - pad.b);
+    };
+
+    ctx.strokeStyle = "#243042";
+    ctx.lineWidth = 1;
+    niceLogTicks(ymin, ymax).forEach((t) => {
+      ctx.beginPath(); ctx.moveTo(pad.l, y(t)); ctx.lineTo(w - pad.r, y(t)); ctx.stroke();
+    });
+
+    ctx.beginPath();
+    band.hi.forEach((v, i) => i === 0 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)));
+    for (let i = band.lo.length - 1; i >= 0; i--) ctx.lineTo(x(i), y(band.lo[i]));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255,122,110,0.10)";
+    ctx.fill();
+
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(255,122,110,0.65)";
+    ctx.beginPath();
+    band.med.forEach((v, i) => i === 0 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)));
+    ctx.stroke();
+
+    ctx.strokeStyle = "#5c6778";
+    ctx.beginPath(); ctx.moveTo(pad.l, y(1)); ctx.lineTo(w - pad.r, y(1)); ctx.stroke();
+    ctx.strokeStyle = "rgba(231,194,122,0.8)";
+    ctx.beginPath(); ctx.moveTo(pad.l, y(20)); ctx.lineTo(w - pad.r, y(20)); ctx.stroke();
+    ctx.setLineDash([]);
+    const stamp = (text, px, py, color) => {
+      ctx.font = "11px IBM Plex Sans, sans-serif";
+      ctx.textAlign = "left";
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = "rgba(14, 19, 27, 0.82)";
+      ctx.fillRect(px - 3, py - 11, tw + 6, 15);
+      ctx.fillStyle = color;
+      ctx.fillText(text, px, py);
+    };
+    if (y(20) >= pad.t + 12) stamp("Rare without skill", pad.l + 8, y(20) - 6, "#e7c27a");
+    if (y(1) < h - pad.b - 22 && Math.abs(y(1) - y(20)) > 22) {
+      stamp("No extra skill", pad.l + 8, y(1) + 14, "#8b96a8");
+    }
+
+    ctx.beginPath();
+    path.forEach((p, i) => i === 0 ? ctx.moveTo(x(i), y(p.E)) : ctx.lineTo(x(i), y(p.E)));
+    ctx.strokeStyle = "#4ee0b5";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    const last = path[path.length - 1];
+    ctx.fillStyle = "#4ee0b5";
+    ctx.beginPath(); ctx.arc(x(T - 1), y(last.E), 3.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#8b96a8"; ctx.font = "11px IBM Plex Sans, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Closed trades, in order", w / 2, h - 8);
+
+    attachHover(canvas, (mx) => {
+      const i = clamp(Math.round(((mx - pad.l) / (w - pad.l - pad.r)) * (T - 1)), 0, T - 1);
+      const p = path[i];
+      const inside = p.E >= band.lo[i] && p.E <= band.hi[i];
+      return `<b>Trade ${p.t}</b> · ${p.ticker}<br>` +
+        (inside ? "Inside what luck often does" : "Outside the luck band — hotter than random traders on these same prices");
+    });
+  }
+
+  function drawEquity(canvas, lots) {
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 74, r: 12, t: 18, b: 32 };
+    let eq = 0;
+    const pts = lots.map((l, i) => { eq += l.pnl; return { i, eq, ticker: l.ticker }; });
+    const ys = pts.map((p) => p.eq);
+    let ymin = Math.min(0, ...ys), ymax = Math.max(0, ...ys);
+    const span = ymax - ymin || 1;
+    ymin -= span * 0.06; ymax += span * 0.08;
+    const x = (i) => pad.l + (i / Math.max(1, pts.length - 1)) * (w - pad.l - pad.r);
+    const y = (v) => pad.t + (1 - (v - ymin) / (ymax - ymin)) * (h - pad.t - pad.b);
+
+    ctx.strokeStyle = "#243042"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y(0)); ctx.lineTo(w - pad.r, y(0)); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(0));
+    pts.forEach((p, i) => ctx.lineTo(x(i), y(p.eq)));
+    ctx.lineTo(x(pts.length - 1), y(0));
+    ctx.closePath();
+    ctx.fillStyle = eq >= 0 ? "rgba(78,224,181,0.12)" : "rgba(255,122,110,0.12)";
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(x(i), y(p.eq)) : ctx.lineTo(x(i), y(p.eq)));
+    ctx.strokeStyle = eq >= 0 ? "#4ee0b5" : "#ff7a6e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#8b96a8"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "right";
+    const dataMax = Math.max(0, ...ys);
+    const dataMin = Math.min(0, ...ys);
+    const ticks = [dataMax];
+    if (dataMin < 0 && dataMax > 0 && Math.abs(y(0) - y(dataMin)) > 16 && Math.abs(y(0) - y(dataMax)) > 16) ticks.push(0);
+    if (Math.abs(dataMin - dataMax) > 1e-6) ticks.push(dataMin);
+    ticks.forEach((t) => ctx.fillText(fmtMoney(t), pad.l - 8, y(t) + 4));
+
+    attachHover(canvas, (mx) => {
+      const i = clamp(Math.round(((mx - pad.l) / (w - pad.l - pad.r)) * (pts.length - 1)), 0, pts.length - 1);
+      const p = pts[i];
+      return `${p.ticker}<br>Cumulative ${fmtMoney(p.eq)}`;
+    });
+  }
+
+  function drawBars(canvas, items, { signed = "auto", value = (d) => d.pnl, label = (d) => d.label || d.series, empty = "Not enough data" } = {}) {
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 118, r: 78, t: 8, b: 12 };
+    const n = items.length;
+    if (!n) {
+      ctx.fillStyle = "#8b96a8"; ctx.font = "13px IBM Plex Sans, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(empty, pad.l, h / 2); return;
+    }
+    const vals = items.map(value);
+    const useSigned = signed === true || (signed === "auto" && vals.some((v) => v < -1e-9) && vals.some((v) => v > 1e-9));
+    const max = Math.max(...vals.map(Math.abs), 1e-6);
+    const innerH = h - pad.t - pad.b;
+    const rowH = Math.min(36, innerH / n);
+    const top = pad.t + Math.max(0, (innerH - n * rowH) / 2);
+    const zx = pad.l + (w - pad.l - pad.r) * (useSigned ? 0.5 : 0);
+    const maxW = useSigned ? (w - pad.l - pad.r) / 2 : (w - pad.l - pad.r);
+    const clip = (s) => {
+      s = String(s);
+      return s.length > 13 ? s.slice(0, 12) + "…" : s;
+    };
+
+    items.forEach((d, i) => {
+      const v = value(d);
+      const bw = (Math.abs(v) / max) * maxW;
+      const y0 = top + i * rowH + 6;
+      const bh = Math.max(10, rowH - 12);
+      ctx.fillStyle = v >= 0 ? "#4ee0b5" : "#ff7a6e";
+      const x0 = useSigned ? (v >= 0 ? zx : zx - bw) : pad.l;
+      ctx.fillRect(x0, y0, Math.max(bw, 1), bh);
+      ctx.fillStyle = "#c5cedb"; ctx.font = "12px IBM Plex Sans, sans-serif"; ctx.textAlign = "right";
+      const left = clip(label(d)) + (d.n != null ? ` (${d.n})` : "");
+      ctx.fillText(left, pad.l - 10, y0 + bh * 0.7);
+      ctx.fillStyle = "#8b96a8"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "left";
+      const vx = (useSigned ? zx + (v >= 0 ? bw : 0) : pad.l + bw) + 6;
+      ctx.fillText(fmtMoney(v), Math.min(vx, w - pad.r), y0 + bh * 0.7);
+    });
+  }
+
+  function drawCal(canvas, buckets) {
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 44, r: 16, t: 16, b: 36 };
+    const x = (p) => pad.l + p * (w - pad.l - pad.r);
+    const y = (p) => pad.t + (1 - p) * (h - pad.t - pad.b);
+    ctx.strokeStyle = "#243042";
+    ctx.strokeRect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+    ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(1), y(1)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#8b96a8"; ctx.font = "11px IBM Plex Sans, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Price you paid", w / 2, h - 8);
+    ctx.save(); ctx.translate(14, h / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("How often it paid", 0, 0); ctx.restore();
+
+    buckets.forEach((b) => {
+      if (!b.n) return;
+      const r = 4 + Math.sqrt(b.n);
+      ctx.beginPath(); ctx.arc(x(b.p), y(b.win), r, 0, Math.PI * 2);
+      ctx.fillStyle = b.win >= b.p ? "#4ee0b5" : "#ff7a6e";
+      ctx.fill();
+    });
+    attachHover(canvas, (mx, my) => {
+      let best = null, bd = 1e9;
+      buckets.forEach((b) => {
+        if (!b.n) return;
+        const dx = mx - x(b.p), dy = my - y(b.win);
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = b; }
+      });
+      if (!best || bd > 400) return "";
+      return `<b>Bought at ${best.label}</b> · ${best.n} trades<br>You paid ${fmtPct(best.p)} on average<br>You won ${fmtPct(best.win)}<br>${fmtMoney(best.pnl)} after fees`;
+    });
+  }
+
+  function drawGauge(canvas, E, peak) {
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const marks = w < 380
+      ? [
+          { v: 0.2, label: "Losing" },
+          { v: 1, label: "Even" },
+          { v: 20, label: "Clearly winning" },
+        ]
+      : [
+          { v: 0.2, label: "Losing" },
+          { v: 1, label: "Even" },
+          { v: 10, label: "Likely winning" },
+          { v: 20, label: "Clearly winning" },
+        ];
+    const log = (v) => Math.log10(clamp(v, 0.05, 80));
+    const x = (v) => 16 + ((log(v) - log(0.05)) / (log(80) - log(0.05))) * (w - 32);
+    ctx.strokeStyle = "#243042"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x(0.05), 24); ctx.lineTo(x(80), 24); ctx.stroke();
+    ctx.strokeStyle = E >= 1 ? "#4ee0b5" : "#ff7a6e"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x(0.05), 24); ctx.lineTo(x(E), 24); ctx.stroke();
+    ctx.fillStyle = E >= 1 ? "#4ee0b5" : "#ff7a6e";
+    ctx.beginPath(); ctx.arc(x(E), 24, 5, 0, Math.PI * 2); ctx.fill();
+    if (peak > E * 1.05) {
+      ctx.fillStyle = "#e7c27a";
+      ctx.beginPath(); ctx.arc(x(peak), 24, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "#8b96a8";
+    ctx.font = "10px IBM Plex Sans, sans-serif";
+    marks.forEach((m, i) => {
+      const last = i === marks.length - 1;
+      const ax = i === 0 ? x(0.05) : last ? x(80) : x(m.v);
+      ctx.textAlign = i === 0 ? "left" : last ? "right" : "center";
+      const parts = m.label.split(" ");
+      if (parts.length > 1) {
+        ctx.fillText(parts[0], ax, 44);
+        ctx.fillText(parts.slice(1).join(" "), ax, 56);
+      } else {
+        ctx.fillText(m.label, ax, 48);
+      }
+    });
+  }
+
+  function drawHero(canvas) {
+    const skilled = simulateBook({ n: 55, edge: 0.14, seed: 7, start: "2026-01-01" });
+    const unskilled = simulateBook({ n: 55, edge: 0, seed: 7, start: "2026-01-01" });
+    let sEq = 0, uEq = 0;
+    const p1 = skilled.lots.map((l) => { sEq += l.pnl; return sEq; });
+    const p0 = unskilled.lots.map((l) => { uEq += l.pnl; return uEq; });
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 58, r: 12, t: 16, b: 28 };
+    const ys = p1.concat(p0, [0]);
+    let ymin = Math.min(...ys), ymax = Math.max(...ys);
+    const span = ymax - ymin || 1;
+    ymin -= span * 0.08; ymax += span * 0.1;
+    const T = p1.length;
+    const x = (i) => pad.l + (i / Math.max(1, T - 1)) * (w - pad.l - pad.r);
+    const y = (v) => pad.t + (1 - (v - ymin) / (ymax - ymin)) * (h - pad.t - pad.b);
+    ctx.strokeStyle = "#243042";
+    ctx.beginPath(); ctx.moveTo(pad.l, y(0)); ctx.lineTo(w - pad.r, y(0)); ctx.stroke();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "#ff7a6e"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); p0.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v))); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle = "#4ee0b5"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); p1.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v))); ctx.stroke();
+    ctx.fillStyle = "#8b96a8"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "right";
+    const dataMax = Math.max(...p1, ...p0, 0);
+    const dataMin = Math.min(...p1, ...p0, 0);
+    ctx.fillText(fmtMoney(dataMax), pad.l - 8, y(dataMax) + 4);
+    if (dataMin < -1 && Math.abs(y(0) - y(dataMin)) > 16) ctx.fillText(fmtMoney(dataMin), pad.l - 8, y(dataMin) + 4);
+    if (Math.abs(y(0) - y(dataMax)) > 16 && Math.abs(y(0) - y(dataMin)) > 16) ctx.fillText(fmtMoney(0), pad.l - 8, y(0) + 4);
+    ctx.textAlign = "center"; ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.fillText("Closed trades", w / 2, h - 8);
+  }
+
+  const SAMPLE_TICKERS = [
+    ["KXNFLGAME-26JAN12-KC", "yes"],
+    ["KXNBA-26JAN15-BOS", "no"],
+    ["KXBTC-26MAR-T100000", "yes"],
+    ["KXFED-26JAN-H0", "no"],
+    ["KXEPL-26FEB-ARSLIV", "yes"],
+    ["KXMLB-26APR-NYY", "yes"],
+    ["KXETH-26JUN-T5000", "no"],
+    ["KXSENATE-26NOV-DEM", "yes"],
+    ["KXOSCAR-26MAR-BESTPIC", "no"],
+    ["KXWEATHER-NYC-26JAN20", "yes"],
+    ["KXNFLSPREAD-26JAN-PHI", "no"],
+    ["KXNBA-26FEB-LAL", "yes"],
+  ];
+
+  function simulateBook({ n, edge, seed, start }) {
+    const rng = mulberry32(seed);
+    const lots = [];
+    let t = new Date(start).getTime();
+    for (let i = 0; i < n; i++) {
+      const [ticker0, side] = SAMPLE_TICKERS[i % SAMPLE_TICKERS.length];
+      const ticker = ticker0 + "-" + String(i).padStart(3, "0");
+      let p = clamp(0.18 + rng() * 0.64, 0.08, 0.92);
+      p = Math.round(p * 100) / 100;
+      const qty = Math.round((8 + rng() * 70) * 100) / 100;
+      const trueP = clamp(p + edge, 0.02, 0.98);
+      const y = rng() < trueP ? 1 : 0;
+      const fees = kalshiFee(p, qty);
+      const openT = new Date(t);
+      t += (2 + rng() * 40) * 3600000;
+      const closeT = new Date(t);
+      t += rng() * 8 * 3600000;
+      const pnlNo = qty * (y - p);
+      const pnl = pnlNo - fees;
+      lots.push({
+        ticker, series: seriesOf(ticker), side, qty, entry: p, exit: y, fees,
+        pnl, pnlNoFees: pnlNo, pCost: clamp(p + fees / qty, 0.005, 0.995),
+        y, won: pnl > 0, openT, closeT, source: "sample",
+      });
+    }
+    return { lots, name: edge > 0 ? "Winning sample" : "Losing sample" };
+  }
+
+  /* Render */
+  let CURRENT = null;
+
+  function showError(msg) {
+    const el = $("err");
+    el.style.display = msg ? "block" : "none";
+    el.textContent = msg || "";
+  }
+
+  function kpisHtml(m) {
+    const items = [
+      { k: "Closed trades", v: String(m.n), cls: "", s: `${m.wins} wins · ${m.n - m.wins} losses` },
+      { k: "Fees paid", v: fmtMoney(-Math.abs(m.fees)), cls: "down", s: `${fmtMoney(m.pnlNo)} before fees` },
+      { k: "Return on money in", v: fmtPct(m.roi), cls: m.roi >= 0 ? "up" : "down", s: `Put in ${fmtMoney(m.staked).replace("+", "")}` },
+      { k: "Won vs lost", v: fmtMoney(m.grossWin), cls: m.grossWin > 0 ? "up" : "", s: `lost ${fmtMoney(-Math.abs(m.grossLoss))} on losers` },
+      { k: "Worst dip", v: fmtMoney(m.maxDd), cls: "down", s: m.avgHold != null ? `avg hold ${fmtNum(m.avgHold, 1)}h` : "from peak profit" },
+      { k: "Vs the price", v: (m.edgePer >= 0 ? "+" : "") + (m.edgePer * 100).toFixed(1) + "¢", cls: m.edgePer >= 0 ? "up" : "down", s: "avg result vs what you paid" },
+    ];
+    return items.map((it) => `<div class="kpi"><p class="k">${it.k}</p><div class="v ${it.cls}">${it.v}</div><div class="s">${it.s}</div></div>`).join("");
+  }
+
+  function renderTable(lots, q) {
+    const query = (q || "").trim().toLowerCase();
+    const rows = query ? lots.filter((l) => (l.ticker + l.series + l.side).toLowerCase().includes(query)) : lots;
+    const show = rows.slice(-250).reverse();
+    $("tblNote").textContent = `Showing ${show.length} of ${lots.length} closed trades` + (query ? ` matching “${q}”` : "") + ".";
+    $("tbody").innerHTML = show.map((l) => `<tr>
+      <td class="mono">${fmtDate(l.closeT)}</td>
+      <td>${l.ticker}</td>
+      <td>${l.side}</td>
+      <td class="mono right">${fmtNum(l.qty, 2)}</td>
+      <td class="mono right">${(l.entry * 100).toFixed(1)}¢</td>
+      <td class="mono right">${(l.exit * 100).toFixed(1)}¢</td>
+      <td class="mono right ${l.won ? "win" : "loss"}">${l.won ? "Win" : "Loss"}</td>
+      <td class="mono right ${l.pnl >= 0 ? "win" : "loss"}">${fmtMoney(l.pnl)}</td>
+    </tr>`).join("");
+  }
+
+  function showApp(result) {
+    CURRENT = result;
+    const { lots, meta } = result;
+    if (!lots.length) {
+      showError("No closed trades found. Use the Documents P&L CSV (entry price, exit price, quantity). Open positions and credits are skipped.");
+      return;
+    }
+    showError("");
+    $("landing").style.display = "none";
+    $("app").style.display = "block";
+    window.scrollTo(0, 0);
+
+    const e = eProcess(lots);
+    const m = metrics(lots, e);
+    const band = simulateNullBand(lots);
+    const read = interpret(m, e);
+
+    const range = (lots[0].closeT && lots[lots.length - 1].closeT)
+      ? ` · ${lots[0].closeT.toISOString().slice(0, 10)} → ${lots[lots.length - 1].closeT.toISOString().slice(0, 10)}`
+      : "";
+    $("fileMeta").innerHTML = `<b>${meta.name}</b> · ${lots.length} closed trades` +
+      (meta.skipped ? ` · ${meta.skipped} row${meta.skipped === 1 ? "" : "s"} skipped` : "") + range;
+    const how = document.querySelector("details.how");
+    if (how) how.open = false;
+
+    const num = $("pnlNow");
+    num.textContent = fmtMoney(m.pnl);
+    num.className = "score-num " + (m.pnl >= 0 ? "" : "bad");
+    $("pnlSub").textContent = `${fmtMoney(m.pnlNo)} before fees · ${fmtMoney(m.fees).replace("+", "")} in fees · ${lots.length} closed trades`;
+    $("winYou").textContent = fmtPct(m.winRate);
+    $("winYou").className = "v " + (m.winRate >= m.expWin ? "up" : "down");
+    $("winYouS").textContent = `${m.wins} of ${m.n} closed trades made money`;
+    $("winMkt").textContent = fmtPct(m.expWin);
+    $("verdictBadge").innerHTML = `<span class="verdict ${read.tone}">${read.badge}</span>`;
+    $("eBlurb").innerHTML = `<strong>${read.headline}</strong>`;
+    $("eExplain").textContent = read.blurb;
+
+    $("kpis").innerHTML = kpisHtml(m);
+    drawGauge($("gauge"), m.n < 15 ? 1 : e.E, m.n < 15 ? 1 : e.peak);
+    drawEChart($("eChart"), e.path, band);
+    drawEquity($("eqChart"), lots);
+    drawCal($("calChart"), calibration(lots));
+    drawBars($("serChart"), bySeries(lots, "win"), { signed: false, empty: "No market type is in profit" });
+    drawBars($("lossChart"), bySeries(lots, "loss"), { signed: false, empty: "No market type is in the red" });
+    drawBars($("holdChart"), byHold(lots), { label: (d) => d.label });
+    renderTable(lots, $("filter").value);
+    $("filter").oninput = () => renderTable(lots, $("filter").value);
+  }
+
+  function ingestText(text, name) {
+    const parsed = parseCSV(text);
+    const { lots, skipped } = rowsToLots(parsed, name);
+    if (!lots.length) {
+      throw new Error(`No closed trades in ${name}. Credits and blank rows are skipped. Download the Documents P&L ZIP for a year with settled trades.`);
+    }
+    return { lots, meta: { name, format: "Kalshi Documents P&L", skipped } };
+  }
+
+  function zipU16(view, o) { return view.getUint16(o, true); }
+  function zipU32(view, o) { return view.getUint32(o, true); }
+
+  function findZipEOCD(bytes) {
+    const min = Math.max(0, bytes.length - 22 - 65535);
+    for (let i = bytes.length - 22; i >= min; i--) {
+      if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) return i;
+    }
+    return -1;
+  }
+
+  async function inflateRaw(u8) {
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("This browser cannot unzip here. Unzip the Documents download, then drop realized_pnl_*.csv.");
+    }
+    const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function unzipCsvs(buffer, zipName) {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+    const eocd = findZipEOCD(bytes);
+    if (eocd < 0) throw new Error(`${zipName} is not a ZIP. On Documents, use the download icon in the Transactions column.`);
+    const nEntries = zipU16(view, eocd + 10);
+    let cd = zipU32(view, eocd + 16);
+    const files = [];
+    for (let n = 0; n < nEntries; n++) {
+      if (zipU32(view, cd) !== 0x02014b50) break;
+      const method = zipU16(view, cd + 10);
+      const compSize = zipU32(view, cd + 20);
+      const nameLen = zipU16(view, cd + 28);
+      const extraLen = zipU16(view, cd + 30);
+      const commentLen = zipU16(view, cd + 32);
+      const localOff = zipU32(view, cd + 42);
+      const name = new TextDecoder("utf-8").decode(bytes.subarray(cd + 46, cd + 46 + nameLen));
+      cd += 46 + nameLen + extraLen + commentLen;
+      if (!name || name.endsWith("/")) continue;
+      const localNameLen = zipU16(view, localOff + 26);
+      const localExtra = zipU16(view, localOff + 28);
+      const dataStart = localOff + 30 + localNameLen + localExtra;
+      const compressed = bytes.subarray(dataStart, dataStart + compSize);
+      let raw;
+      if (method === 0) raw = compressed;
+      else if (method === 8) raw = await inflateRaw(compressed);
+      else throw new Error(`Cannot read ${name} inside ${zipName}. Unzip it and drop realized_pnl_*.csv.`);
+      files.push({ name: name.split("/").pop(), text: new TextDecoder("utf-8").decode(raw) });
+    }
+    const csvs = files.filter((f) => /\.csv$/i.test(f.name));
+    const pnl = csvs.filter((f) => /realized_pnl/i.test(f.name));
+    const pick = pnl.length ? pnl : csvs;
+    if (!pick.length) {
+      throw new Error(`No CSV in ${zipName}. Kalshi’s Documents ZIP should contain realized_pnl_*.csv.`);
+    }
+    return pick;
+  }
+
+  async function ingestFiles(files) {
+    const texts = [];
+    for (const f of files) {
+      if (/\.zip$/i.test(f.name)) {
+        const csvs = await unzipCsvs(await f.arrayBuffer(), f.name);
+        csvs.forEach((csv) => texts.push({ name: csv.name, text: csv.text }));
+        continue;
+      }
+      if (!/\.csv$/i.test(f.name)) {
+        throw new Error(`Skip ${f.name}: drop the Documents ZIP (or realized_pnl_*.csv inside it).`);
+      }
+      texts.push({ name: f.name, text: await f.text() });
+    }
+    const all = [];
+    const names = [];
+    let skipped = 0;
+    let format = "";
+    texts.forEach(({ name, text }) => {
+      const one = ingestText(text, name);
+      all.push(...one.lots);
+      names.push(name);
+      skipped += one.meta.skipped;
+      format = one.meta.format;
+    });
+    all.sort((a, b) => (a.closeT?.getTime() || 0) - (b.closeT?.getTime() || 0));
+    showApp({ lots: all, meta: { name: names.join(", "), format, skipped } });
+  }
+
+  function loadDemo(kind) {
+    let book;
+    if (kind === "edge") {
+      let best = null, bestPeak = 0;
+      for (let s = 1; s <= 80; s++) {
+        const cand = simulateBook({ n: 110, edge: 0.11, seed: s * 19 + 5, start: "2025-06-01" });
+        const e = eProcess(cand.lots);
+        const pnl = cand.lots.reduce((a, l) => a + l.pnl, 0);
+        if (pnl > 0 && e.peak > bestPeak) { best = cand; bestPeak = e.peak; }
+        if (pnl > 40 && e.peak >= 8) { best = cand; break; }
+      }
+      book = best || simulateBook({ n: 110, edge: 0.11, seed: 24, start: "2025-06-01" });
+    } else {
+      book = simulateBook({ n: 110, edge: 0, seed: 99, start: "2025-06-01" });
+    }
+    showApp({ lots: book.lots, meta: { name: book.name, format: "Sample", skipped: 0 } });
+  }
+
+  /* Events */
+  const drop = $("drop");
+  const file = $("file");
+  file.addEventListener("change", () => {
+    if (file.files?.length) {
+      ingestFiles([...file.files]).catch((err) => showError(err.message));
+      file.value = "";
+    }
+  });
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => {
+    const files = [...(e.dataTransfer?.files || [])];
+    if (files.length) ingestFiles(files).catch((err) => showError(err.message));
+  });
+  $("demoEdge").onclick = () => loadDemo("edge");
+  $("demoEdge2").onclick = () => loadDemo("edge");
+  $("demoNull").onclick = () => loadDemo("null");
+  $("demoZip").onclick = () => {
+    fetch("sample-kalshi-pnl.zip")
+      .then((r) => {
+        if (!r.ok) throw new Error("Could not load the sample ZIP.");
+        return r.arrayBuffer();
+      })
+      .then((buf) => unzipCsvs(buf, "sample-kalshi-pnl.zip"))
+      .then((csvs) => ingestFiles(csvs.map((c) => new File([c.text], c.name, { type: "text/csv" }))))
+      .catch((e) => showError(e.message));
+  };
+  $("again").onclick = () => {
+    $("app").style.display = "none";
+    $("landing").style.display = "block";
+    showError("");
+    file.value = "";
+    CURRENT = null;
+    requestAnimationFrame(() => drawHero($("heroChart")));
+  };
+
+  window.addEventListener("resize", () => {
+    if ($("landing").style.display !== "none") drawHero($("heroChart"));
+    if (CURRENT) {
+      const e = eProcess(CURRENT.lots);
+      const tooSoon = CURRENT.lots.length < 15;
+      drawGauge($("gauge"), tooSoon ? 1 : e.E, tooSoon ? 1 : e.peak);
+      drawEChart($("eChart"), e.path, simulateNullBand(CURRENT.lots));
+      drawEquity($("eqChart"), CURRENT.lots);
+      drawCal($("calChart"), calibration(CURRENT.lots));
+      drawBars($("serChart"), bySeries(CURRENT.lots, "win"), { signed: false, empty: "No market type is in profit" });
+      drawBars($("lossChart"), bySeries(CURRENT.lots, "loss"), { signed: false, empty: "No market type is in the red" });
+      drawBars($("holdChart"), byHold(CURRENT.lots), { label: (d) => d.label });
+    }
+  });
+
+  drawHero($("heroChart"));
+})();
+</script>
+</body>
+</html>
